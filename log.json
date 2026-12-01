@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796126922826,
+    "date": "2026-12-01T12:08:42.826Z",
+    "buyer": "Ansel",
+    "buyerLogin": "Shazam",
+    "seller": "Брендон",
+    "quickBuyPeople": 1,
+    "items": {
+      "partsBreakdown": {
+        "eye": 24,
+        "gland": 44,
+        "scale": 46,
+        "saliva": 30
+      },
+      "algaeBreakdown": {
+        "red": 0,
+        "yellow": 0,
+        "blue": 0
+      },
+      "partsSold": 140,
+      "partsRemainder": 4,
+      "algaeSold": 0,
+      "algaeRemainder": 0,
+      "white": 9,
+      "black": 6,
+      "gold": 3
+    },
+    "earnings": {
+      "parts": 28,
+      "algae": 0,
+      "white": 27,
+      "black": 30,
+      "gold": 21
+    },
+    "bankPays": 151,
+    "bankFee": 45,
+    "total": 106
+  },
+  {
     "id": 1796066507907,
     "date": "2026-11-30T19:21:47.907Z",
     "buyer": "Ansel",
