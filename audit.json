@@ -1,5 +1,19 @@
 [
   {
+    "id": 1796670399979,
+    "date": "2026-12-07T19:06:39.979Z",
+    "action": "sale_created",
+    "actor": "Ansel",
+    "actorLogin": "Shazam",
+    "details": {
+      "saleId": 1796670397973,
+      "seller": "Шуваджи",
+      "buyer": "Ansel",
+      "total": 321,
+      "quickBuyPeople": 1
+    }
+  },
+  {
     "id": 1796496386119,
     "date": "2026-12-05T18:46:26.119Z",
     "action": "sale_created",
