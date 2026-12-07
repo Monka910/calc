@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796670397973,
+    "date": "2026-12-07T19:06:37.973Z",
+    "buyer": "Ansel",
+    "buyerLogin": "Shazam",
+    "seller": "Шуваджи",
+    "quickBuyPeople": 1,
+    "items": {
+      "partsBreakdown": {
+        "eye": 0,
+        "gland": 0,
+        "scale": 0,
+        "saliva": 0
+      },
+      "algaeBreakdown": {
+        "red": 0,
+        "yellow": 0,
+        "blue": 0
+      },
+      "partsSold": 0,
+      "partsRemainder": 0,
+      "algaeSold": 0,
+      "algaeRemainder": 0,
+      "white": 57,
+      "black": 16,
+      "gold": 10
+    },
+    "earnings": {
+      "parts": 0,
+      "algae": 0,
+      "white": 171,
+      "black": 80,
+      "gold": 70
+    },
+    "bankPays": 430,
+    "bankFee": 109,
+    "total": 321
+  },
+  {
     "id": 1796496383571,
     "date": "2026-12-05T18:46:23.571Z",
     "buyer": "Ansel",
