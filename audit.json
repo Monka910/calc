@@ -1,5 +1,15 @@
 [
   {
+    "id": 1796682274419,
+    "date": "2026-12-07T22:24:34.419Z",
+    "action": "blog_posted",
+    "actor": "Monka",
+    "actorLogin": "Monka",
+    "details": {
+      "title": "Снег и боковая панель"
+    }
+  },
+  {
     "id": 1796670399979,
     "date": "2026-12-07T19:06:39.979Z",
     "action": "sale_created",
