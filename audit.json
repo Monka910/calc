@@ -1,5 +1,19 @@
 [
   {
+    "id": 1796914640106,
+    "date": "2026-12-10T14:57:20.106Z",
+    "action": "sale_created",
+    "actor": "mura",
+    "actorLogin": "mura",
+    "details": {
+      "saleId": 1796914637798,
+      "seller": "Зафрин",
+      "buyer": "mura",
+      "total": 53,
+      "quickBuyPeople": 1
+    }
+  },
+  {
     "id": 1796911067868,
     "date": "2026-12-10T13:57:47.868Z",
     "action": "sale_created",
