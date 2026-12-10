@@ -1,5 +1,43 @@
 [
   {
+    "id": 1796911065301,
+    "date": "2026-12-10T13:57:45.301Z",
+    "buyer": "mura",
+    "buyerLogin": "mura",
+    "seller": "Мили",
+    "quickBuyPeople": 0,
+    "items": {
+      "partsBreakdown": {
+        "eye": 18,
+        "gland": 8,
+        "scale": 23,
+        "saliva": 14
+      },
+      "algaeBreakdown": {
+        "red": 0,
+        "yellow": 0,
+        "blue": 0
+      },
+      "partsSold": 60,
+      "partsRemainder": 3,
+      "algaeSold": 0,
+      "algaeRemainder": 0,
+      "white": 8,
+      "black": 1,
+      "gold": 1
+    },
+    "earnings": {
+      "parts": 12,
+      "algae": 0,
+      "white": 24,
+      "black": 5,
+      "gold": 7
+    },
+    "bankPays": 68,
+    "bankFee": 20,
+    "total": 48
+  },
+  {
     "id": 1796829523938,
     "date": "2026-12-09T15:18:43.938Z",
     "buyer": "mura",
