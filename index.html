@@ -2601,8 +2601,14 @@ document.querySelectorAll('[data-theme-choice]').forEach(choice => {
   });
 });
 
+// Внутри Discord внешние домены запрещены. Запросы к GitHub идут через прокси Discord:
+// в Developer Portal добавлено сопоставление URL: префикс /github → https://api.github.com
+function ghApi() {
+  return isDiscordActivity() ? '/github' : 'https://api.github.com';
+}
+
 async function ghLoad(path) {
-  const url = `https://api.github.com/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}?ref=${CONFIG.github.branch}`;
+  const url = `${ghApi()}/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}?ref=${CONFIG.github.branch}`;
   const headers = { 'Accept': 'application/vnd.github.v3+json' };
   const token = getToken();
   if (token) headers['Authorization'] = `token ${token}`;
@@ -2625,7 +2631,7 @@ async function ghSave(path, data, sha, message) {
     if (!token) throw new Error('Нет токена');
   }
 
-  const url = `https://api.github.com/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}`;
+  const url = `${ghApi()}/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}`;
   const body = {
     message: message || `Update ${path} (${new Date().toISOString()})`,
     content: encodeB64UTF8(JSON.stringify(data, null, 2)),
