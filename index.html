@@ -1906,6 +1906,55 @@
     white-space: nowrap;
   }
   html.in-discord .discord-people { display: inline-block; }
+
+  /* Отметка: запись сделана через Discord Activity */
+  .via-discord {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border: 1px solid rgba(88, 101, 242, 0.45);
+    border-radius: 999px;
+    background: rgba(88, 101, 242, 0.12);
+    color: #5865f2;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  body[data-theme="dark"] .via-discord {
+    color: #a5b4ff;
+    border-color: rgba(138, 155, 255, 0.45);
+    background: rgba(88, 101, 242, 0.22);
+  }
+
+  /* Окно ввода GitHub-токена (работает и внутри Discord, где prompt() может быть заблокирован) */
+  .token-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(8, 10, 16, 0.55);
+  }
+  .token-card {
+    width: min(440px, 100%);
+    padding: 20px 22px;
+    border: 1px solid var(--ink-10);
+    border-radius: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    font-size: 14px;
+  }
+  .token-card h3 { margin: 0 0 8px; font-size: 17px; }
+  .token-card p { margin: 0 0 10px; color: var(--ink-60); }
+  .token-card ol { margin: 0 0 12px; padding-left: 20px; color: var(--ink-60); }
+  .token-card input { width: 100%; box-sizing: border-box; }
+  .token-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -2382,6 +2431,23 @@ const AUTH_KEY = 'calc-current-user-v3';
 const THEME_KEY = 'calc-theme-v1';
 const $ = (id) => document.getElementById(id);
 
+// true, если страница открыта как Discord Activity (внутри Discord)
+function isDiscordActivity() {
+  if (document.documentElement.classList.contains('in-discord')) return true;
+  try {
+    const params = new URLSearchParams(location.search);
+    return params.has('frame_id') || params.has('instance_id');
+  } catch (_) { return false; }
+}
+
+// Откуда сделана запись: из активности Discord или с обычного сайта
+function entrySource() { return isDiscordActivity() ? 'discord' : 'web'; }
+
+function sourceBadge(src) {
+  if (src !== 'discord') return '';
+  return '<span class="via-discord" title="Запись сделана в приложении Discord">через Discord</span>';
+}
+
 let admins = [];      
 let adminsSha = null; 
 let history = [];
@@ -2440,12 +2506,46 @@ function logout() {
 function getToken() { return localStorage.getItem(CONFIG.tokenKey) || ''; }
 function setToken(t) { t ? localStorage.setItem(CONFIG.tokenKey, t) : localStorage.removeItem(CONFIG.tokenKey); }
 
-async function promptForToken() {
-  const msg = 'Введи GitHub Personal Access Token.\n\nКак получить:\n1. github.com → Settings → Developer settings\n2. Personal access tokens → Tokens (classic) → Generate new\n3. Scope: repo\n\nТокен сохранится в твоём браузере.';
-  const t = prompt(msg, '');
-  if (t === null) return null;
-  if (t.trim()) setToken(t.trim());
-  return getToken();
+function promptForToken() {
+  return new Promise(resolve => {
+    const old = document.getElementById('token-overlay');
+    if (old) old.remove();
+
+    const overlay = document.createElement('div');
+    overlay.className = 'token-overlay';
+    overlay.id = 'token-overlay';
+    overlay.innerHTML = `
+      <div class="token-card" role="dialog" aria-modal="true" aria-labelledby="token-title">
+        <h3 id="token-title">Нужен GitHub-токен</h3>
+        <p>Токен нужен, чтобы сохранять данные в репозиторий. Он останется только в этом браузере.</p>
+        <ol>
+          <li>github.com → Settings → Developer settings</li>
+          <li>Personal access tokens → Tokens (classic) → Generate new</li>
+          <li>Отметь право <b>repo</b> и создай токен</li>
+        </ol>
+        <input type="password" id="token-input" placeholder="ghp_…" autocomplete="off" spellcheck="false">
+        <div class="token-actions">
+          <button type="button" class="btn" id="token-cancel">Отмена</button>
+          <button type="button" class="btn primary" id="token-save">Сохранить</button>
+        </div>
+      </div>`;
+    document.body.appendChild(overlay);
+
+    const input = overlay.querySelector('#token-input');
+    const finish = (value) => { overlay.remove(); resolve(value); };
+    const save = () => {
+      const value = input.value.trim();
+      if (!value) { input.focus(); return; }
+      setToken(value);
+      finish(value);
+    };
+
+    overlay.querySelector('#token-save').addEventListener('click', save);
+    overlay.querySelector('#token-cancel').addEventListener('click', () => finish(null));
+    overlay.addEventListener('click', (ev) => { if (ev.target === overlay) finish(null); });
+    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(); } });
+    setTimeout(() => input.focus(), 60);
+  });
 }
 
 function encodeB64UTF8(s) { return btoa(unescape(encodeURIComponent(s))); }
@@ -2706,6 +2806,7 @@ async function recordAudit(action, details = {}) {
     action,
     actor: user ? user.name : 'system',
     actorLogin: user ? user.login : null,
+    source: entrySource(),
     details
   };
   audit.unshift(entry);
@@ -2928,6 +3029,7 @@ $('save-btn').addEventListener('click', async () => {
   const entry = {
     id: Date.now(),
     date: new Date().toISOString(),
+    source: entrySource(),
     buyer: user.name, buyerLogin: user.login,
     seller: sellerName || null,
     quickBuyPeople: quickPeople,
@@ -3408,7 +3510,7 @@ function renderHistory() {
         <div class="history-person">
           ${seller}
           ${buyerStr}
-          <span class="history-time">${formatDate(e.date)}</span>
+          <span class="history-time">${formatDate(e.date)}${sourceBadge(e.source)}</span>
         </div>
         <div class="history-items">${itemsStr}${bankStr}${quickStr}</div>
         <div class="history-total">${e.total}<span class="unit">гильз</span></div>
@@ -3734,7 +3836,7 @@ function renderAudit() {
     <div class="audit-item">
       <div class="audit-time">${formatDate(entry.date)}</div>
       <div>
-        <div class="audit-action">${escapeHTML(auditActionLabel(entry.action))}</div>
+        <div class="audit-action">${escapeHTML(auditActionLabel(entry.action))}${sourceBadge(entry.source)}</div>
         <div class="audit-details">${escapeHTML(auditDetailsText(entry.details))}</div>
       </div>
       <div class="audit-actor">${renderNameWithSticker(entry.actor || 'system', entry.actorLogin, 'sm')}</div>
@@ -3753,7 +3855,7 @@ function renderBlog() {
   }
   list.innerHTML = posts.map(post => `
     <article class="blog-post">
-      <div class="blog-post-meta">${formatDate(post.date)} · ${escapeHTML(post.author || 'Команда разработки')}</div>
+      <div class="blog-post-meta">${formatDate(post.date)} · ${escapeHTML(post.author || 'Команда разработки')}${sourceBadge(post.source)}</div>
       <h3 class="blog-post-title">${escapeHTML(post.title)}</h3>
       <div class="blog-post-body">${post.bodyHtml ? sanitizeBlogHtml(post.bodyHtml) : escapeHTML(post.body).replace(/\n/g, '<br>')}</div>
     </article>
@@ -3822,7 +3924,7 @@ $('blog-form').addEventListener('submit', async (e) => {
   if (!title || !body) return;
   if (body.length > 5000) { showToast('Текст слишком длинный', true); return; }
 
-  const post = { id: Date.now(), date: new Date().toISOString(), title, bodyHtml, author: user.name, authorLogin: user.login };
+  const post = { id: Date.now(), date: new Date().toISOString(), source: entrySource(), title, bodyHtml, author: user.name, authorLogin: user.login };
   blogPosts.unshift(post);
   renderBlog();
   const ok = await saveBlog();
@@ -4179,7 +4281,7 @@ $('admin-form').addEventListener('submit', async (e) => {
 
   const hash = await sha256(pwd);
   const backup = admins.slice();
-  admins.push({ login, name, role, passwordHash: hash });
+  admins.push({ login, name, role, passwordHash: hash, source: entrySource() });
 
   const ok = await saveAdmins();
   if (!ok) { admins = backup; return; }
