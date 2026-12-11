@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -1889,6 +1889,23 @@
     .pay-body { padding: 16px 14px 18px; }
     .pay-total .total-value { font-size: 40px; }
   }
+
+  /* Discord Activity: компактный режим внутри Discord */
+  html.in-discord body { font-size: 15px; }
+  html.in-discord .topbar { position: static; }
+  html.in-discord .topbar-inner { padding: 10px 16px; max-width: none; }
+  html.in-discord .wrapper { padding: 24px 16px 48px; max-width: none; }
+  html.in-discord .hero { margin-bottom: 24px; }
+  html.in-discord .hero-title { font-size: clamp(26px, 3.4vw, 38px); }
+  html.in-discord .hero-sub { font-size: 14px; }
+  .discord-people {
+    display: none;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    color: var(--ink-60);
+    white-space: nowrap;
+  }
+  html.in-discord .discord-people { display: inline-block; }
 </style>
 </head>
 <body>
@@ -1967,6 +1984,7 @@
       <span class="brand-text">Банк Острова <span class="sep">/</span> <span>Скупка</span></span>
     </div>
     <div class="topbar-actions">
+      <span class="discord-people" id="discord-people"></span>
       <div class="nav-tabs" id="nav-tabs">
         <button class="nav-tab active" data-view="calc">Калькулятор</button>
         <button class="nav-tab" data-view="journal">Журнал</button>
@@ -4206,8 +4224,14 @@ boot();
 </script>
 
 <script>
+  // настройки снега react-cinematic-snow: density, speed, wind, minRadius, maxRadius, roughness, opacity, color
   window.CINEMATIC_SNOW = { speed: 10, wind: 3, minRadius: 0.15, maxRadius: 1.2 };
 </script>
+<script>
+  // Discord Activity: Application ID из Developer Portal → General Information
+  window.DISCORD_CLIENT_ID = '1580900902921969727';
+</script>
+<script src="./discord-activity.js"></script>
 <script src="./cinematic-snow.js"></script>
 
 </body>
