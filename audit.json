@@ -1,5 +1,18 @@
 [
   {
+    "id": 1797166958421,
+    "date": "2026-12-13T13:02:38.421Z",
+    "action": "sticker_changed",
+    "actor": "Monka",
+    "actorLogin": "Monka",
+    "source": "web",
+    "details": {
+      "login": "Monka",
+      "name": "Monka",
+      "sticker": "stickers/99/ChatGPT_Image_24_._2026_._16_55_27_8-Photoroom.png"
+    }
+  },
+  {
     "id": 1796994616812,
     "date": "2026-12-11T13:10:16.812Z",
     "action": "sale_deleted",
