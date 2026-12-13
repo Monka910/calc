@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -2920,7 +2920,11 @@ $('lock-form').addEventListener('submit', async (e) => {
   if (admins.length === 0) await loadAdmins();
 
   const admin = admins.find(a => a.login.toLowerCase() === login.toLowerCase());
-  if (!admin) { err.textContent = 'Нет доступа'; return; }
+  if (!admin) {
+    console.warn('Логин не найден:', JSON.stringify(login), '| загружено админов:', admins.length, '| логины:', admins.map(a => a.login).join(', '));
+    err.textContent = `Нет доступа: логин «${login}» не найден`;
+    return;
+  }
 
   const hash = await sha256(pwd);
   if (hash !== admin.passwordHash) { err.textContent = 'Неверный пароль'; return; }
