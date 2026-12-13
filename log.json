@@ -1,5 +1,44 @@
 [
   {
+    "id": 1797167789289,
+    "date": "2026-12-13T13:16:29.289Z",
+    "source": "web",
+    "buyer": "Monka",
+    "buyerLogin": "Monka",
+    "seller": "тест",
+    "quickBuyPeople": 0,
+    "items": {
+      "partsBreakdown": {
+        "eye": 66666,
+        "gland": 0,
+        "scale": 0,
+        "saliva": 0
+      },
+      "algaeBreakdown": {
+        "red": 0,
+        "yellow": 0,
+        "blue": 0
+      },
+      "partsSold": 66665,
+      "partsRemainder": 1,
+      "algaeSold": 0,
+      "algaeRemainder": 0,
+      "white": 0,
+      "black": 0,
+      "gold": 0
+    },
+    "earnings": {
+      "parts": 13333,
+      "algae": 0,
+      "white": 0,
+      "black": 0,
+      "gold": 0
+    },
+    "bankPays": 22221,
+    "bankFee": 8888,
+    "total": 13333
+  },
+  {
     "id": 1796914637798,
     "date": "2026-12-10T14:57:17.798Z",
     "buyer": "mura",
