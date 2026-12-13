@@ -1,5 +1,20 @@
 [
   {
+    "id": 1797167790758,
+    "date": "2026-12-13T13:16:30.758Z",
+    "action": "sale_created",
+    "actor": "Monka",
+    "actorLogin": "Monka",
+    "source": "web",
+    "details": {
+      "saleId": 1797167789289,
+      "seller": "тест",
+      "buyer": "Monka",
+      "total": 13333,
+      "quickBuyPeople": 0
+    }
+  },
+  {
     "id": 1797166958421,
     "date": "2026-12-13T13:02:38.421Z",
     "action": "sticker_changed",
