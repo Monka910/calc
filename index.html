@@ -2642,14 +2642,19 @@ async function ghRawLoad(path) {
 
 async function ghLoad(path) {
   const token = getToken();
-  if (!token) {
+  if (token) {
     try {
-      return await ghRawLoad(path);
+      return await ghApiLoad(path, token);
     } catch(e) {
-      console.warn('ghRawLoad fallback:', e);
+      if (/HTTP 40[13]/.test(e.message)) {
+        console.warn('Токен не подошёл, читаю с сайта:', e.message);
+        setToken('');
+      } else {
+        console.warn('Чтение через API не удалось:', e.message);
+      }
     }
   }
-  return ghApiLoad(path, token);
+  return ghRawLoad(path);
 }
 
 async function ghSave(path, data, sha, message) {
