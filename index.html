@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://api.github.com">
 <style>
   :root {
     --bg: #ffffff;
@@ -1738,7 +1739,7 @@
     .audit-item { grid-template-columns: 1fr; gap: 8px; }
     .audit-actor { white-space: normal; }
   }
-  /* ===== side payout panel ===== */
+  
   .calc-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 302px;
@@ -1890,7 +1891,7 @@
     .pay-total .total-value { font-size: 40px; }
   }
 
-  /* Discord Activity: компактный режим внутри Discord */
+  
   html.in-discord body { font-size: 15px; }
   html.in-discord .topbar { position: static; }
   html.in-discord .topbar-inner { padding: 10px 16px; max-width: none; }
@@ -1907,7 +1908,7 @@
   }
   html.in-discord .discord-people { display: inline-block; }
 
-  /* Отметка: запись сделана через Discord Activity */
+  
   .via-discord {
     display: inline-block;
     margin-left: 6px;
@@ -1929,7 +1930,7 @@
     background: rgba(88, 101, 242, 0.22);
   }
 
-  /* Окно ввода GitHub-токена (работает и внутри Discord, где prompt() может быть заблокирован) */
+  
   .token-overlay {
     position: fixed;
     inset: 0;
@@ -2431,7 +2432,6 @@ const AUTH_KEY = 'calc-current-user-v3';
 const THEME_KEY = 'calc-theme-v1';
 const $ = (id) => document.getElementById(id);
 
-// true, если страница открыта как Discord Activity (внутри Discord)
 function isDiscordActivity() {
   if (document.documentElement.classList.contains('in-discord')) return true;
   try {
@@ -2440,7 +2440,6 @@ function isDiscordActivity() {
   } catch (_) { return false; }
 }
 
-// Откуда сделана запись: из активности Discord или с обычного сайта
 function entrySource() { return isDiscordActivity() ? 'discord' : 'web'; }
 
 function sourceBadge(src) {
@@ -2478,7 +2477,7 @@ function findAdmin(login, name) {
 }
 
 function renderSticker(src, size = 'sm') {
-  return src ? `<img class="admin-sticker ${size}" src="${escapeHTML(src)}" alt="">` : '';
+  return src ? `<img class="admin-sticker ${size}" src="${escapeHTML(src)}" alt="" decoding="async">` : '';
 }
 
 function renderNameWithSticker(name, login, size = 'sm') {
@@ -2548,6 +2547,20 @@ function promptForToken() {
   });
 }
 
+let xlsxLoading = null;
+function ensureXLSX() {
+  if (window.XLSX) return Promise.resolve();
+  if (xlsxLoading) return xlsxLoading;
+  xlsxLoading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js';
+    s.onload = () => resolve();
+    s.onerror = () => { xlsxLoading = null; reject(new Error('Библиотека Excel не загрузилась')); };
+    document.head.appendChild(s);
+  });
+  return xlsxLoading;
+}
+
 function encodeB64UTF8(s) { return btoa(unescape(encodeURIComponent(s))); }
 function decodeB64UTF8(s) { return decodeURIComponent(escape(atob(s))); }
 
@@ -2601,8 +2614,6 @@ document.querySelectorAll('[data-theme-choice]').forEach(choice => {
   });
 });
 
-// Внутри Discord внешние домены запрещены. Запросы к GitHub идут через прокси Discord:
-// в Developer Portal добавлено сопоставление URL: префикс /github → https://api.github.com
 function ghApi() {
   return isDiscordActivity() ? '/github' : 'https://api.github.com';
 }
@@ -3109,8 +3120,13 @@ $('clear-history-btn').addEventListener('click', async () => {
   renderSalary();
 });
 
-$('export-btn').addEventListener('click', () => {
+$('export-btn').addEventListener('click', async () => {
   if (history.length === 0) { showToast('Нет данных', true); return; }
+  if (!window.XLSX) {
+    showToast('Готовим Excel…');
+    try { await ensureXLSX(); }
+    catch (e) { showToast('Не удалось загрузить библиотеку Excel', true); return; }
+  }
 
   const sorted = history.slice().sort((x, y) => new Date(x.date) - new Date(y.date));
   const pad = n => String(n).padStart(2, '0');
@@ -3332,7 +3348,6 @@ $('export-btn').addEventListener('click', () => {
   XLSX.writeFile(wb, fn);
   showToast('Выгружено');
 });
-
 
 function formatDate(iso) {
   const d = new Date(iso);
@@ -3767,7 +3782,7 @@ function renderAchievements(admin) {
   return `
     <div class="achievement-row">
       ${ACHIEVEMENTS.filter(a => unlocked.has(a.id)).map(a => (
-        `<span class="achievement-badge" tabindex="0" data-title="${escapeHTML(a.title)}" data-desc="${escapeHTML(a.desc)}">${a.img ? `<img src="${escapeHTML(a.img)}" alt="">` : a.icon}</span>`
+        `<span class="achievement-badge" tabindex="0" data-title="${escapeHTML(a.title)}" data-desc="${escapeHTML(a.desc)}">${a.img ? `<img src="${escapeHTML(a.img)}" alt="" loading="lazy" decoding="async">` : a.icon}</span>`
       )).join('')}
     </div>
     <div class="achievement-popover" id="achievement-popover">
@@ -4013,7 +4028,6 @@ function renderAdmins() {
       const login = ev.currentTarget.dataset.login;
       const act = ev.currentTarget.dataset.act;
       if (act === 'view') {
-        // Фильтруем журнал по покупателю (тестово ебашим)
         const admin = admins.find(a => a.login === login);
         if (!admin) return;
         filterBuyer = admin.name;
@@ -4232,7 +4246,7 @@ function renderStickerChoices() {
   const current = user ? (user.sticker || '') : '';
   $('sticker-grid').innerHTML = STICKERS.map(src => `
     <button type="button" class="sticker-choice ${src === current ? 'active' : ''}" data-src="${escapeHTML(src)}">
-      <img src="${escapeHTML(src)}" alt="">
+      <img src="${escapeHTML(src)}" alt="" loading="lazy" decoding="async">
     </button>
   `).join('');
 
@@ -4309,9 +4323,7 @@ function showToast(msg, isError = false) {
 }
 
 async function initAdminApp() {
-  await loadHistory();
-  await loadAudit();
-  await loadBlog();
+  await Promise.all([loadHistory(), loadAudit(), loadBlog()]);
   updateAll();
   renderHistory();
   renderSalary();
@@ -4332,13 +4344,16 @@ boot();
 </script>
 
 <script>
-  // Discord Activity: Application ID из Developer Portal → General Information
-  window.DISCORD_CLIENT_ID = '1580900902921969727';
+  (function () {
+    var params = new URLSearchParams(location.search);
+    if (!params.has('frame_id') && !params.has('instance_id')) return;
+    window.DISCORD_CLIENT_ID = '1580900902921969727';
+    var s = document.createElement('script');
+    s.src = './discord-activity.js';
+    document.body.appendChild(s);
+  })();
 </script>
-<script src="./discord-activity.js"></script>
-<!-- Снег отключён. Чтобы вернуть: добавить <script src="./cinematic-snow.js"></script> -->
 
 </body>
 </html>
-
 
