@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -2618,12 +2618,10 @@ function ghApi() {
   return isDiscordActivity() ? '/github' : 'https://api.github.com';
 }
 
-async function ghLoad(path) {
+async function ghApiLoad(path, token) {
   const url = `${ghApi()}/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}?ref=${CONFIG.github.branch}`;
   const headers = { 'Accept': 'application/vnd.github.v3+json' };
-  const token = getToken();
   if (token) headers['Authorization'] = `token ${token}`;
-
   const res = await fetch(url, { headers, cache: 'no-store' });
   if (res.status === 404) return { data: null, sha: null };
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2635,11 +2633,37 @@ async function ghLoad(path) {
   return { data: content, sha: json.sha };
 }
 
+async function ghRawLoad(path) {
+  const res = await fetch(`./${path}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
+  if (res.status === 404) return { data: null, sha: null };
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return { data: await res.json(), sha: null };
+}
+
+async function ghLoad(path) {
+  const token = getToken();
+  if (!token) {
+    try {
+      return await ghRawLoad(path);
+    } catch(e) {
+      console.warn('ghRawLoad fallback:', e);
+    }
+  }
+  return ghApiLoad(path, token);
+}
+
 async function ghSave(path, data, sha, message) {
   let token = getToken();
   if (!token) {
     token = await promptForToken();
     if (!token) throw new Error('Нет токена');
+  }
+
+  if (!sha) {
+    try {
+      const cur = await ghApiLoad(path, token);
+      if (cur.sha) sha = cur.sha;
+    } catch(e) {}
   }
 
   const url = `${ghApi()}/repos/${CONFIG.github.owner}/${CONFIG.github.repo}/contents/${path}`;
