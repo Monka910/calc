@@ -1,5 +1,17 @@
 [
   {
+    "id": 1797190470979,
+    "date": "2026-12-13T19:34:30.979Z",
+    "action": "admin_password_changed",
+    "actor": "Monka",
+    "actorLogin": "Monka",
+    "source": "web",
+    "details": {
+      "login": "mura",
+      "name": "mura"
+    }
+  },
+  {
     "id": 1797167807862,
     "date": "2026-12-13T13:16:47.862Z",
     "action": "sale_deleted",
