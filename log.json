@@ -1,5 +1,44 @@
 [
   {
+    "id": 1797234267621,
+    "date": "2026-12-14T07:44:27.621Z",
+    "source": "web",
+    "buyer": "mura",
+    "buyerLogin": "mura",
+    "seller": "Беллами",
+    "quickBuyPeople": 1,
+    "items": {
+      "partsBreakdown": {
+        "eye": 128,
+        "gland": 116,
+        "scale": 102,
+        "saliva": 112
+      },
+      "algaeBreakdown": {
+        "red": 0,
+        "yellow": 0,
+        "blue": 0
+      },
+      "partsSold": 455,
+      "partsRemainder": 3,
+      "algaeSold": 0,
+      "algaeRemainder": 0,
+      "white": 32,
+      "black": 12,
+      "gold": 7
+    },
+    "earnings": {
+      "parts": 91,
+      "algae": 0,
+      "white": 96,
+      "black": 60,
+      "gold": 49
+    },
+    "bankPays": 426,
+    "bankFee": 130,
+    "total": 296
+  },
+  {
     "id": 1796914637798,
     "date": "2026-12-10T14:57:17.798Z",
     "buyer": "mura",
